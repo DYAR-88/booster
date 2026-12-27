@@ -33,6 +33,15 @@ public class MainActivity extends Activity {
         box.addView(label);
         box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
         box.addView(warn);
+
+        // هواوي توقف التطبيقات بالخلفية
+        if (Build.MANUFACTURER.equalsIgnoreCase("HUAWEI")) {
+            TextView hint = new TextView(this);
+            hint.setText("حتى تبقى التقوية شغالة: الإعدادات > البطارية > تشغيل التطبيقات > معلي الصوت > إدارة يدوية، وفعّل التشغيل بالخلفية.");
+            hint.setGravity(Gravity.CENTER);
+            hint.setPadding(0, 48, 0, 0);
+            box.addView(hint);
+        }
         setContentView(box);
 
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -43,6 +52,7 @@ public class MainActivity extends Activity {
                 i.putExtra("level", value);
                 if (value == 0) {
                     BoostService.level = 0;
+                    getSharedPreferences("boost", MODE_PRIVATE).edit().putInt("level", 0).apply();
                     stopService(i);
                 } else if (Build.VERSION.SDK_INT >= 26) {
                     startForegroundService(i);

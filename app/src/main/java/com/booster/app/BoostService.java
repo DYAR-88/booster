@@ -19,7 +19,10 @@ public class BoostService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        level = intent == null ? 0 : intent.getIntExtra("level", 0);
+        level = intent == null
+                ? getSharedPreferences("boost", MODE_PRIVATE).getInt("level", 0)
+                : intent.getIntExtra("level", 0);
+        getSharedPreferences("boost", MODE_PRIVATE).edit().putInt("level", level).apply();
         startForeground(1, notification());
         if (level == 0) {
             stopSelf();
@@ -35,7 +38,7 @@ public class BoostService extends Service {
             level = 0;
             stopSelf();
         }
-        return START_NOT_STICKY;
+        return level == 0 ? START_NOT_STICKY : START_STICKY;
     }
 
     private Notification notification() {
