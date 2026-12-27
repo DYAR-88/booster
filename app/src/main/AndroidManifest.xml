@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <application android:label="معلي الصوت" android:icon="@android:drawable/ic_lock_silent_mode_off"
+    <application android:label="@string/app_name" android:icon="@android:drawable/ic_lock_silent_mode_off"
         android:supportsRtl="true" android:theme="@android:style/Theme.DeviceDefault">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -11,5 +11,13 @@
             </intent-filter>
         </activity>
         <service android:name=".BoostService" android:exported="false"/>
+        <service android:name=".KeyService" android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/keys"/>
+        </service>
     </application>
 </manifest>

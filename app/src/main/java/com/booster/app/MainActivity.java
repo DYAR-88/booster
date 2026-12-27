@@ -34,6 +34,12 @@ public class MainActivity extends Activity {
         box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
         box.addView(warn);
 
+        android.widget.Button keys = new android.widget.Button(this);
+        keys.setText("فعّل أزرار الصوت (مرة وحدة)");
+        keys.setOnClickListener(v -> startActivity(
+                new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        box.addView(keys);
+
         // هواوي توقف التطبيقات بالخلفية
         if (Build.MANUFACTURER.equalsIgnoreCase("HUAWEI")) {
             TextView hint = new TextView(this);
