@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
         label.setTextSize(24);
         label.setGravity(Gravity.CENTER);
         SeekBar bar = new SeekBar(this);
-        bar.setMax(100);
+        bar.setMax(300);
         bar.setProgress(BoostService.level);
         label.setText(text(BoostService.level));
 

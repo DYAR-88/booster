@@ -13,8 +13,8 @@ import android.widget.Toast;
 
 public class BoostService extends Service {
     static int level = 0;
-    // أقصى تقوية 15 ديسيبل (بوحدة millibel)
-    private static final int MAX_GAIN = 1500;
+    // أقصى تقوية 30 ديسيبل (بوحدة millibel)
+    private static final int MAX_GAIN = 3000;
     private LoudnessEnhancer enhancer;
 
     @Override
@@ -31,7 +31,7 @@ public class BoostService extends Service {
         try {
             // الجلسة 0 تعني صوت الجهاز كله
             if (enhancer == null) enhancer = new LoudnessEnhancer(0);
-            enhancer.setTargetGain(level * MAX_GAIN / 100);
+            enhancer.setTargetGain(level * MAX_GAIN / 300);
             enhancer.setEnabled(true);
         } catch (RuntimeException e) {
             Toast.makeText(this, "هذا الجهاز ما يدعم التقوية", Toast.LENGTH_LONG).show();
