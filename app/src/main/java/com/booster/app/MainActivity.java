@@ -1,0 +1,65 @@
+package com.booster.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(48, 48, 48, 48);
+
+        final TextView label = new TextView(this);
+        label.setTextSize(24);
+        label.setGravity(Gravity.CENTER);
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(100);
+        bar.setProgress(BoostService.level);
+        label.setText(text(BoostService.level));
+
+        TextView warn = new TextView(this);
+        warn.setText("ارفع شوي شوي. إذا الصوت خشخش نزّله، ولا تحط الموبايل على الإذن.");
+        warn.setGravity(Gravity.CENTER);
+
+        box.addView(label);
+        box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(warn);
+        setContentView(box);
+
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int value, boolean fromUser) {
+                label.setText(text(value));
+                if (!fromUser) return;
+                Intent i = new Intent(MainActivity.this, BoostService.class);
+                i.putExtra("level", value);
+                if (value == 0) {
+                    BoostService.level = 0;
+                    stopService(i);
+                } else if (Build.VERSION.SDK_INT >= 26) {
+                    startForegroundService(i);
+                } else {
+                    startService(i);
+                }
+            }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
+    }
+
+    private String text(int value) {
+        return "التقوية: " + value + "%";
+    }
+}
