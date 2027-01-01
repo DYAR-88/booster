@@ -34,6 +34,20 @@ public class MainActivity extends Activity {
         box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
         box.addView(warn);
 
+        android.widget.Button dj = new android.widget.Button(this);
+        dj.setText("وضع دي جي (تشغيل / إيقاف)");
+        dj.setOnClickListener(v -> {
+            android.content.SharedPreferences p = getSharedPreferences("boost", MODE_PRIVATE);
+            boolean on = !p.getBoolean("dj", false);
+            p.edit().putBoolean("dj", on).apply();
+            int level = on ? Math.max(BoostService.level, 250) : Math.min(BoostService.level, 100);
+            KeyService.apply(this, level);
+            bar.setProgress(level);
+            android.widget.Toast.makeText(this, on ? "وضع دي جي شغال" : "وضع دي جي طافي",
+                    android.widget.Toast.LENGTH_SHORT).show();
+        });
+        box.addView(dj);
+
         android.widget.Button keys = new android.widget.Button(this);
         keys.setText("فعّل أزرار الصوت (مرة وحدة)");
         keys.setOnClickListener(v -> startActivity(

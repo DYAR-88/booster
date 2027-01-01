@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.media.audiofx.BassBoost;
 import android.media.audiofx.LoudnessEnhancer;
 import android.os.Build;
 import android.os.IBinder;
@@ -16,6 +17,7 @@ public class BoostService extends Service {
     // أقصى تقوية 50 ديسيبل (بوحدة millibel)
     private static final int MAX_GAIN = 5000;
     private LoudnessEnhancer enhancer;
+    private BassBoost bass;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -33,12 +35,31 @@ public class BoostService extends Service {
             if (enhancer == null) enhancer = new LoudnessEnhancer(0);
             enhancer.setTargetGain(level * MAX_GAIN / 500);
             enhancer.setEnabled(true);
+            applyBass();
         } catch (RuntimeException e) {
             Toast.makeText(this, "هذا الجهاز ما يدعم التقوية", Toast.LENGTH_LONG).show();
             level = 0;
             stopSelf();
         }
         return level == 0 ? START_NOT_STICKY : START_STICKY;
+    }
+
+    // وضع دي جي: تقوية البيس، وبعض الأجهزة ما تدعمها
+    private void applyBass() {
+        boolean dj = getSharedPreferences("boost", MODE_PRIVATE).getBoolean("dj", false);
+        try {
+            if (dj) {
+                if (bass == null) bass = new BassBoost(0, 0);
+                bass.setStrength((short) 1000);
+                bass.setEnabled(true);
+            } else if (bass != null) {
+                bass.release();
+                bass = null;
+            }
+        } catch (RuntimeException e) {
+            bass = null;
+            Toast.makeText(this, "البيس غير مدعوم بهذا الجهاز", Toast.LENGTH_LONG).show();
+        }
     }
 
     private Notification notification() {
@@ -63,6 +84,9 @@ public class BoostService extends Service {
     public void onDestroy() {
         if (enhancer != null) enhancer.release();
         enhancer = null;
+        if (bass != null) bass.release();
+        bass = null;
+        getSharedPreferences("boost", MODE_PRIVATE).edit().putBoolean("dj", false).apply();
         level = 0;
         super.onDestroy();
     }
