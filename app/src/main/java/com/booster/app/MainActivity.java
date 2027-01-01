@@ -40,7 +40,8 @@ public class MainActivity extends Activity {
             android.content.SharedPreferences p = getSharedPreferences("boost", MODE_PRIVATE);
             boolean on = !p.getBoolean("dj", false);
             p.edit().putBoolean("dj", on).apply();
-            int level = on ? Math.max(BoostService.level, 250) : Math.min(BoostService.level, 100);
+            if (on) p.edit().putInt("before", BoostService.level).apply();
+            int level = on ? 500 : p.getInt("before", 0);
             KeyService.apply(this, level);
             bar.setProgress(level);
             android.widget.Toast.makeText(this, on ? "وضع دي جي شغال" : "وضع دي جي طافي",
